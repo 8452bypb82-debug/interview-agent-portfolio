@@ -1,0 +1,17 @@
+{
+  "name": "interview-agent-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "可部署到 Vercel 的 AI 面试模拟器作品集项目",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^34.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

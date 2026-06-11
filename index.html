@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 面试模拟器 Agent | 作品集</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --ink: #101828;
+      --muted: #667085;
+      --line: #e5e7ef;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --green: #079455;
+      --orange: #dc6803;
+      --red: #d92d20;
+      --soft-blue: #eff6ff;
+      --soft-purple: #f5f3ff;
+      --shadow: 0 20px 60px rgba(16, 24, 40, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(37,99,235,.14), transparent 30%),
+        radial-gradient(circle at 88% 8%, rgba(124,58,237,.14), transparent 28%),
+        var(--bg);
+    }
+    .page { max-width: 1420px; margin: 0 auto; padding: 30px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, .65fr);
+      gap: 22px;
+      margin-bottom: 22px;
+      align-items: stretch;
+    }
+    .panel {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(229,231,239,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .intro { padding: 34px; position: relative; overflow: hidden; }
+    .intro::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(37,99,235,.18), rgba(124,58,237,.18));
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      border: 1px solid #dbeafe;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    h1 { margin: 18px 0 10px; font-size: 38px; letter-spacing: -.045em; line-height: 1.12; }
+    .subtitle { max-width: 860px; color: var(--muted); line-height: 1.8; font-size: 15px; }
+    .feature-card { padding: 24px; display: grid; gap: 12px; }
+    .feature-card h2, .card h2 { margin: 0; font-size: 18px; }
+    .feature { border: 1px solid var(--line); border-radius: 16px; padding: 13px; background: #fff; color: #475467; line-height: 1.65; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 22px; align-items: start; }
+    .card { padding: 22px; }
+    .stack { display: grid; gap: 16px; }
+    label { display: block; margin-bottom: 8px; color: #344054; font-size: 13px; font-weight: 900; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 13px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+    textarea { min-height: 128px; resize: vertical; line-height: 1.6; }
+    textarea.large { min-height: 188px; }
+    input:focus, textarea:focus, select:focus { border-color: #93c5fd; box-shadow: 0 0 0 4px rgba(37,99,235,.08); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: 0;
+      border-radius: 13px;
+      padding: 11px 14px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37,99,235,.18);
+    }
+    button.secondary { color: #344054; background: #fff; border: 1px solid var(--line); box-shadow: none; }
+    button.green { background: var(--green); box-shadow: 0 10px 24px rgba(7,148,85,.18); }
+    button.purple { background: var(--purple); box-shadow: 0 10px 24px rgba(124,58,237,.18); }
+    button:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .status {
+      border: 1px dashed #d0d5dd;
+      background: #f9fafb;
+      border-radius: 14px;
+      padding: 12px;
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .mode button {
+      border-radius: 0;
+      background: #fff;
+      color: #344054;
+      border: 0;
+      box-shadow: none;
+    }
+    .mode button.active { background: #111827; color: #fff; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab {
+      background: #fff;
+      color: #344054;
+      border: 1px solid var(--line);
+      box-shadow: none;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .tab.active { background: #111827; color: #fff; border-color: #111827; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .cards { display: grid; gap: 14px; }
+    .block {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 17px;
+      padding: 16px;
+      background: #fff;
+    }
+    .block.green { border-left-color: var(--green); }
+    .block.orange { border-left-color: var(--orange); }
+    .block.purple { border-left-color: var(--purple); }
+    .block.red { border-left-color: var(--red); }
+    .block h3 { margin: 0 0 9px; font-size: 16px; }
+    .block p { margin: 0; color: #475467; line-height: 1.75; font-size: 14px; }
+    .block ul { margin: 10px 0 0; padding-left: 20px; color: #475467; line-height: 1.75; font-size: 14px; }
+    .question {
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: #fff;
+      padding: 16px;
+    }
+    .question h3 { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
+    .meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .answer {
+      background: #f8fafc;
+      border: 1px solid #edf1f7;
+      border-radius: 13px;
+      padding: 12px;
+      color: #475467;
+      line-height: 1.75;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .pill {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 900;
+      margin: 0 6px 6px 0;
+      background: #f2f4f7;
+      color: #344054;
+    }
+    .pill.green { background: #ecfdf3; color: #067647; }
+    .pill.orange { background: #fffaeb; color: #b54708; }
+    .chat { display: grid; gap: 12px; }
+    .turn { border: 1px solid var(--line); border-radius: 17px; overflow: hidden; background: #fff; }
+    .turn-header { padding: 12px 14px; background: #f9fafb; font-weight: 900; color: #344054; }
+    .turn-body { padding: 14px; display: grid; gap: 10px; }
+    .empty {
+      text-align: center;
+      padding: 44px 18px;
+      color: #667085;
+      background: #fff;
+      border: 1px dashed #d0d5dd;
+      border-radius: 17px;
+      line-height: 1.8;
+    }
+    .small { color: #667085; font-size: 12px; line-height: 1.7; }
+    .loading { animation: pulse 1.1s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @media (max-width: 1020px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .page { padding: 16px; }
+      h1 { font-size: 28px; }
+      .row, .mode { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="panel intro">
+        <span class="eyebrow">AI Agent 作品集项目</span>
+        <h1>AI 面试模拟器 Agent</h1>
+        <p class="subtitle">输入面试公司、岗位 JD 和候选人简历，系统会生成公司与岗位理解、候选人匹配分析、面试官问题库、模拟面试对话和回答建议。页面支持演示模式，也支持部署后通过服务端安全调用 DeepSeek API。</p>
+      </div>
+      <div class="panel feature-card">
+        <h2>项目亮点</h2>
+        <div class="feature">前端可公开展示，API Key 只放在服务端环境变量中，不暴露给访问者。</div>
+        <div class="feature">保留演示模式，作品集访问者即使不触发真实 API 也能看到完整效果。</div>
+        <div class="feature">AI 模式可根据真实 JD 和简历动态生成问题、追问和参考回答。</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <aside class="panel card stack">
+        <h2>输入信息</h2>
+        <div class="mode">
+          <button id="demoMode" class="active" type="button">演示模式</button>
+          <button id="aiMode" type="button">AI 生成模式</button>
+        </div>
+        <div class="row">
+          <div>
+            <label for="company">面试公司</label>
+            <input id="company" placeholder="例如：华为" />
+          </div>
+          <div>
+            <label for="role">面试岗位</label>
+            <input id="role" placeholder="例如：数据分析师" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="seniority">面试级别</label>
+            <select id="seniority">
+              <option>初级/校招</option>
+              <option selected>中级</option>
+              <option>高级</option>
+              <option>专家/负责人</option>
+            </select>
+          </div>
+          <div>
+            <label for="style">面试风格</label>
+            <select id="style">
+              <option selected>综合面</option>
+              <option>技术深挖</option>
+              <option>业务案例</option>
+              <option>压力面</option>
+              <option>HR 面</option>
+            </select>
+          </div>
+        </div>
+        <div id="accessWrap" style="display:none">
+          <label for="accessCode">访问密码，可选</label>
+          <input id="accessCode" placeholder="如果部署时设置了 ACCESS_CODE，请在这里填写" />
+        </div>
+        <div>
+          <label for="jd">面试岗位 JD</label>
+          <textarea id="jd" class="large" placeholder="粘贴岗位职责、任职要求、加分项等"></textarea>
+        </div>
+        <div>
+          <label for="resume">候选人简历</label>
+          <textarea id="resume" class="large" placeholder="粘贴项目经历、工作经历、技能等"></textarea>
+        </div>
+        <div class="btns">
+          <button id="generate">生成面试方案</button>
+          <button id="loadSample" class="green" type="button">载入示例</button>
+          <button id="clear" class="secondary" type="button">清空</button>
+        </div>
+        <div id="status" class="status">当前为演示模式，不消耗 API 额度。切换到 AI 生成模式后，会请求部署端的 DeepSeek 接口。</div>
+        <p class="small">作品集建议：公开展示时默认用演示模式，招聘方需要真实体验时再切换到 AI 生成模式。</p>
+      </aside>
+
+      <section class="panel card">
+        <div class="tabs">
+          <button class="tab active" data-tab="brief" type="button">面试简报</button>
+          <button class="tab" data-tab="questions" type="button">问题库</button>
+          <button class="tab" data-tab="mock" type="button">模拟面试</button>
+          <button class="tab" data-tab="prep" type="button">准备建议</button>
+        </div>
+        <div id="brief" class="view active"><div id="briefBox" class="cards"></div></div>
+        <div id="questions" class="view"><div id="questionBox" class="cards"></div></div>
+        <div id="mock" class="view"><div id="mockBox" class="chat"></div></div>
+        <div id="prep" class="view"><div id="prepBox" class="cards"></div></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      mode: "demo",
+      result: null
+    };
+
+    const el = {
+      demoMode: document.getElementById("demoMode"),
+      aiMode: document.getElementById("aiMode"),
+      accessWrap: document.getElementById("accessWrap"),
+      company: document.getElementById("company"),
+      role: document.getElementById("role"),
+      seniority: document.getElementById("seniority"),
+      style: document.getElementById("style"),
+      accessCode: document.getElementById("accessCode"),
+      jd: document.getElementById("jd"),
+      resume: document.getElementById("resume"),
+      generate: document.getElementById("generate"),
+      status: document.getElementById("status"),
+      briefBox: document.getElementById("briefBox"),
+      questionBox: document.getElementById("questionBox"),
+      mockBox: document.getElementById("mockBox"),
+      prepBox: document.getElementById("prepBox")
+    };
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    el.demoMode.addEventListener("click", () => setMode("demo"));
+    el.aiMode.addEventListener("click", () => setMode("ai"));
+    document.getElementById("loadSample").addEventListener("click", loadSample);
+    document.getElementById("clear").addEventListener("click", clearAll);
+    el.generate.addEventListener("click", generate);
+
+    renderEmpty();
+
+    function setMode(mode) {
+      state.mode = mode;
+      el.demoMode.classList.toggle("active", mode === "demo");
+      el.aiMode.classList.toggle("active", mode === "ai");
+      el.accessWrap.style.display = mode === "ai" ? "block" : "none";
+      setStatus(mode === "demo" ? "当前为演示模式，不消耗 API 额度。" : "当前为 AI 生成模式，会调用部署端的 DeepSeek 接口。");
+    }
+
+    async function generate() {
+      const input = readInput();
+      if (!input.company || !input.role || !input.jd || !input.resume) {
+        setStatus("请填写面试公司、面试岗位、岗位 JD 和简历。");
+        return;
+      }
+
+      try {
+        el.generate.disabled = true;
+        setStatus(state.mode === "ai" ? "正在调用 DeepSeek 生成，请等待 10-30 秒..." : "正在生成演示结果...");
+        state.result = state.mode === "ai" ? await generateWithAI(input) : generateDemoResult(input);
+        renderResult();
+        setStatus(state.mode === "ai" ? "AI 面试方案已生成。" : "演示面试方案已生成。");
+      } catch (error) {
+        setStatus(`生成失败：${error.message}`);
+      } finally {
+        el.generate.disabled = false;
+      }
+    }
+
+    async function generateWithAI(input) {
+      const response = await fetch("/api/interview", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-access-code": input.accessCode || ""
+        },
+        body: JSON.stringify(input)
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "AI 接口请求失败");
+      }
+      return normalizeResult(data, input);
+    }
+
+    function generateDemoResult(input) {
+      const matched = pickKeywords(input.jd, input.resume);
+      const risks = [
+        "需要准备更具体的量化结果，避免回答停留在职责描述。",
+        "需要准备一个失败复盘案例，应对压力追问。",
+        "如果 JD 中有未覆盖技能，需要说明迁移经验和补齐计划。"
+      ];
+      return {
+        companyIntro: `${input.company} 是本次面试的目标公司。基于岗位 JD，面试准备应重点围绕业务目标、岗位职责、跨团队协作和结果导向展开。公司介绍部分不应编造内部事实，而应从岗位要求出发说明候选人如何理解业务场景。`,
+        roleIntro: `${input.role} 的核心画像包括：理解业务问题、拆解关键指标或任务、用专业方法解决问题，并将结论转化为可落地动作。${input.seniority}候选人还需要证明自己不仅能执行，也能复盘和推动结果。`,
+        matchHighlights: matched.length ? matched : ["简历和 JD 均体现了项目经验、问题分析和业务协作能力。"],
+        risks,
+        questionCategories: buildDemoQuestions(input, matched),
+        mockInterview: [],
+        prepSuggestions: [
+          "准备 2 分钟自我介绍，必须覆盖岗位匹配点、代表项目和求职动机。",
+          "准备 2 个项目深挖案例，讲清背景、目标、动作、结果和复盘。",
+          "把 JD 关键词转成问题清单，逐一准备证据和例子。",
+          "准备 3 个反问问题，体现你对业务、团队和岗位目标的理解。"
+        ]
+      };
+    }
+
+    function buildDemoQuestions(input, matched) {
+      const skill = matched[0] || "岗位核心能力";
+      return [
+        {
+          category: "自我介绍与动机",
+          questions: [
+            {
+              question: `请用 2 分钟介绍自己，并说明为什么想加入${input.company}做${input.role}？`,
+              intent: "考察候选人表达结构、动机真实性和岗位匹配度。",
+              referenceAnswer: `建议按“经历主线-能力亮点-岗位匹配-求职动机”回答。重点把自己的项目经历和${input.role}的核心要求对应起来，不要只重复简历。`,
+              followUps: ["你为什么选择我们公司？", "你对这个岗位最感兴趣的部分是什么？"]
+            }
+          ]
+        },
+        {
+          category: "岗位理解",
+          questions: [
+            {
+              question: `你如何理解${input.role}这个岗位的核心价值？`,
+              intent: "考察候选人是否理解岗位不是完成任务，而是解决业务问题。",
+              referenceAnswer: `我理解这个岗位的价值是把业务目标拆成可执行的问题，结合数据、产品、运营或技术方法找到关键原因，并推动方案落地。`,
+              followUps: ["你认为这个岗位最重要的指标是什么？", "如果目标不清晰，你会怎么处理？"]
+            }
+          ]
+        },
+        {
+          category: "专业能力",
+          questions: [
+            {
+              question: `请讲一个你使用${skill}解决实际问题的项目。`,
+              intent: "考察专业能力是否真实，以及能否讲清方法和结果。",
+              referenceAnswer: "建议用 STAR 结构回答：背景是什么、目标是什么、你采取了什么行动、最后产生了什么结果。最好加入量化指标。",
+              followUps: ["这个项目中你最关键的判断是什么？", "如果重做一次，你会怎么优化？"]
+            },
+            {
+              question: "如果核心指标突然下降 20%，你会如何排查？",
+              intent: "考察问题拆解、假设验证和异常归因能力。",
+              referenceAnswer: "先确认数据口径和链路，再判断是整体变化还是结构变化，随后按时间、渠道、用户、场景、版本等维度拆解，最后结合上线记录和外部因素形成可验证假设。",
+              followUps: ["如何区分数据问题和真实业务问题？", "你会如何向业务方汇报？"]
+            }
+          ]
+        },
+        {
+          category: "项目经历深挖",
+          questions: [
+            {
+              question: "请讲一个简历中最能体现你岗位匹配度的项目。",
+              intent: "考察项目真实性、职责边界和业务结果。",
+              referenceAnswer: "选择与 JD 最相关的项目，重点讲清你负责的部分、关键难点、分析或执行方法、最终效果和复盘。",
+              followUps: ["这个项目是不是你主导的？", "结果如何验证？"]
+            }
+          ]
+        },
+        {
+          category: "短板压力追问",
+          questions: [
+            {
+              question: "如果我认为你的经历和这个岗位还有差距，你怎么回应？",
+              intent: "考察自我认知、抗压表达和补齐计划。",
+              referenceAnswer: "先确认差距具体在哪里，再说明已有相近经验、可迁移能力和入职后的补齐路径，避免直接否认面试官。",
+              followUps: ["你最大的短板是什么？", "你准备如何快速上手？"]
+            }
+          ]
+        }
+      ];
+    }
+
+    function normalizeResult(data, input) {
+      return {
+        companyIntro: data.companyIntro || "暂无公司介绍。",
+        roleIntro: data.roleIntro || "暂无岗位介绍。",
+        matchHighlights: data.matchHighlights || [],
+        risks: data.risks || [],
+        questionCategories: data.questionCategories || [],
+        mockInterview: data.mockInterview || [],
+        prepSuggestions: data.prepSuggestions || [],
+        input
+      };
+    }
+
+    function renderResult() {
+      const r = state.result;
+      el.briefBox.innerHTML = `
+        <div class="block"><h3>公司介绍</h3><p>${escapeHtml(r.companyIntro)}</p></div>
+        <div class="block purple"><h3>岗位介绍</h3><p>${escapeHtml(r.roleIntro)}</p></div>
+        <div class="block green"><h3>匹配亮点</h3>${renderList(r.matchHighlights)}</div>
+        <div class="block orange"><h3>风险与短板</h3>${renderList(r.risks)}</div>
+      `;
+      el.questionBox.innerHTML = r.questionCategories.length ? r.questionCategories.map(group => `
+        <div class="block">
+          <h3>${escapeHtml(group.category || "面试问题")}</h3>
+          ${renderList((group.questions || []).map(q => q.question))}
+        </div>
+      `).join("") : `<div class="empty">暂无问题库。</div>`;
+      const allQuestions = flattenQuestions(r.questionCategories);
+      el.mockBox.innerHTML = renderMock(r.mockInterview, allQuestions);
+      el.prepBox.innerHTML = `<div class="block green"><h3>面试准备建议</h3>${renderList(r.prepSuggestions)}</div>`;
+    }
+
+    function renderMock(mockInterview, questions) {
+      if (mockInterview && mockInterview.length) {
+        return mockInterview.map((item, idx) => `
+          <div class="turn">
+            <div class="turn-header">第 ${idx + 1} 轮模拟面试</div>
+            <div class="turn-body">
+              <div><span class="pill">面试官</span>${escapeHtml(item.interviewer || "")}</div>
+              <div class="answer"><strong>候选人参考回答：</strong><br>${escapeHtml(item.candidateAnswer || "")}</div>
+              <div class="answer"><strong>教练建议：</strong><br>${escapeHtml(item.coachNote || "")}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+      if (!questions.length) return `<div class="empty">暂无模拟面试内容。</div>`;
+      return questions.slice(0, 8).map((q, idx) => `
+        <div class="turn">
+          <div class="turn-header">第 ${idx + 1} 轮模拟面试</div>
+          <div class="turn-body">
+            <div><span class="pill">面试官</span>${escapeHtml(q.question)}</div>
+            <div class="answer"><strong>参考回答：</strong><br>${escapeHtml(q.referenceAnswer || "建议结合简历项目，用结构化方式回答。")}</div>
+            <div class="answer"><strong>可能追问：</strong><br>${escapeHtml((q.followUps || []).join("；") || "请补充项目细节、量化结果和复盘。")}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderEmpty() {
+      const empty = `<div class="empty">填写左侧信息，或点击“载入示例”，然后生成面试方案。</div>`;
+      el.briefBox.innerHTML = empty;
+      el.questionBox.innerHTML = empty;
+      el.mockBox.innerHTML = empty;
+      el.prepBox.innerHTML = empty;
+    }
+
+    function readInput() {
+      return {
+        company: el.company.value.trim(),
+        role: el.role.value.trim(),
+        seniority: el.seniority.value,
+        style: el.style.value,
+        accessCode: el.accessCode.value.trim(),
+        jd: el.jd.value.trim(),
+        resume: el.resume.value.trim()
+      };
+    }
+
+    function loadSample() {
+      el.company.value = "华为";
+      el.role.value = "视频业务数据分析师";
+      el.seniority.value = "中级";
+      el.style.value = "综合面";
+      el.jd.value = `岗位职责：
+1. 负责浏览器视频业务日常数据监控，建立曝光、点击、播放、留存、转化等指标体系；
+2. 对内容分发、推荐入口、用户行为链路进行分析，识别异常波动并定位原因；
+3. 支持产品策略、运营活动和推荐优化的效果评估；
+4. 输出数据分析报告，推动产品、运营、算法团队改进。
+
+任职要求：
+1. 熟悉 SQL、Excel、Python 或 BI 工具；
+2. 具备数据指标体系建设、A/B 实验、归因分析经验；
+3. 对内容消费、推荐流、视频播放链路有理解；
+4. 逻辑清晰，能将数据洞察转化为业务建议。`;
+      el.resume.value = `候选人经历：
+3 年互联网数据分析经验，曾负责内容推荐业务数据监控与增长分析。
+项目一：搭建短视频推荐指标看板，覆盖曝光、点击、播放、完播、互动等指标，帮助运营定位推荐流 CTR 下滑问题。
+项目二：参与活动效果评估，通过人群分层和渠道拆解发现新增用户播放转化低，推动调整落地页和推荐策略。
+技能：SQL、Python、Tableau、Excel、A/B 实验、漏斗分析、用户分层、异常归因。
+教育背景：统计学本科。`;
+      setStatus("已载入示例，可以直接生成作品集演示结果。");
+    }
+
+    function clearAll() {
+      ["company", "role", "jd", "resume", "accessCode"].forEach(k => el[k].value = "");
+      state.result = null;
+      renderEmpty();
+      setStatus("已清空输入和结果。");
+    }
+
+    function pickKeywords(jd, resume) {
+      const dict = ["SQL", "Python", "Excel", "BI", "A/B", "指标体系", "数据分析", "用户增长", "用户分层", "留存", "转化", "漏斗", "归因", "异常", "监控", "看板", "推荐", "视频", "曝光", "点击", "播放", "CTR", "产品", "运营", "算法", "策略", "沟通", "协作"];
+      return dict.filter(k => jd.toLowerCase().includes(k.toLowerCase()) && resume.toLowerCase().includes(k.toLowerCase())).slice(0, 12);
+    }
+
+    function flattenQuestions(groups) {
+      return (groups || []).flatMap(group => (group.questions || []).map(q => ({ ...q, category: group.category })));
+    }
+
+    function renderList(items) {
+      if (!items || !items.length) return `<p>暂无内容。</p>`;
+      return `<ul>${items.map(x => `<li>${escapeHtml(typeof x === "string" ? x : JSON.stringify(x))}</li>`).join("")}</ul>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setStatus(text) {
+      el.status.textContent = text;
+    }
+  </script>
+</body>
+</html>
